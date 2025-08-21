@@ -1,0 +1,72 @@
+function openLoginModal(){ document.getElementById('loginModal').style.display='flex'; }
+function openRegisterModal(){ document.getElementById('registerModal').style.display='flex'; }
+function closeModal(){ document.querySelectorAll('.modal').forEach(m=>m.style.display='none'); }
+
+function openVideoCreator() {
+fetch('getVideos.php',{method:'POST'})
+.then(res=>res.json()).then(videos=>{
+let content=`<h3>إنشاء فيديو جديد</h3>
+<input id="videoTitle" placeholder="عنوان الفيديو">
+<textarea id="videoDesc" placeholder="وصف الفيديو"></textarea>
+<select id="videoPlatform"><option>اختر المنصة</option><option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option><option>Facebook Reels</option></select>
+<label>مدة الفيديو (دقائق)</label>
+<input type="range" id="videoDuration" min="1" max="5" value="2">
+<span id="videoDurationValue">2 دقائق</span>
+<label>اختيار الصوت</label>
+<select id="videoSound">
+<option value="trend1">ترند 1</option>
+<option value="trend2">ترند 2</option>
+<option value="realistic1">واقعي 1</option>
+<option value="realistic2">واقعي 2</option>
+</select>
+<button class="btn-primary" onclick="createVideo()">إنشاء الفيديو</button>`;
+document.getElementById('videoCreatorContent').innerHTML=content;
+document.getElementById('videoCreatorModal').style.display='flex';
+let slider=document.getElementById('videoDuration');
+let span=document.getElementById('videoDurationValue');
+slider.oninput=()=>{span.textContent=slider.value+' دقائق';};
+}
+
+function login(){
+let email=document.getElementById('loginEmail').value;
+let password=document.getElementById('loginPassword').value;
+fetch('login.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'email='+email+'&password='+password})
+.then(res=>res.json()).then(r=>{
+if(r.status=='success'){ location.reload(); }else{ alert('البريد أو كلمة المرور غير صحيحة'); }
+});
+}
+
+function register(){
+let name=document.getElementById('registerName').value;
+let email=document.getElementById('registerEmail').value;
+let password=document.getElementById('registerPassword').value;
+fetch('register.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'name='+name+'&email='+email+'&password='+password})
+.then(res=>res.json()).then(r=>{
+if(r.status=='success'){ location.reload(); }else if(r.status=='exists'){ alert('البريد مستخدم بالفعل'); } });
+}
+
+function createVideo(){
+let title=document.getElementById('videoTitle').value;
+let desc=document.getElementById('videoDesc').value;
+let platform=document.getElementById('videoPlatform').value;
+let duration=document.getElementById('videoDuration').value;
+let sound=document.getElementById('videoSound').value;
+fetch('createVideo.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'title='+title+'&description='+desc+'&platform='+platform+'&duration='+duration})
+.then(res=>res.json()).then(r=>{
+if(r.status=='success'){ alert('تم إنشاء الفيديو بنجاح'); closeModal(); loadUserVideos(); }
+else if(r.status=='limit'){ alert('لقد وصلت الحد الأقصى للفيديوهات المجانية'); }
+});
+}
+
+function loadUserVideos(){
+fetch('getVideos.php',{method:'POST'})
+.then(res=>res.json()).then(videos=>{
+let html='';
+videos.forEach(v=>{
+html+=`<div style="background:#333;padding:10px;margin:10px;border-radius:5px;">
+<h4>${v.title}</h4><p>${v.description}</p><p>المدة: ${v.duration} دقائق</p></div>`;
+});
+document.getElementById('userVideos').innerHTML=html;
+}
+
+document.addEventListener('DOMContentLoaded',loadUserVideos);

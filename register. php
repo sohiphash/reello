@@ -1,0 +1,25 @@
+<?php
+include 'db.php';
+
+if(isset($_POST['name']) && isset($_POST['email']) && isset($_POST['password'])){
+    $name = $_POST['name'];
+    $email = $_POST['email'];
+    $pass = $_POST['password'];
+
+    $stmt = $conn->prepare("SELECT * FROM users WHERE email=?");
+    $stmt->bind_param("s",$email);
+    $stmt->execute();
+    $res = $stmt->get_result();
+
+    if($res->num_rows > 0){
+        echo json_encode(["status"=>"exists"]);
+    } else {
+        $stmt = $conn->prepare("INSERT INTO users (name,email,password,plan,signupDate,videosCreated) VALUES (?,?,?,?,NOW(),0)");
+        $plan = 'free';
+        $stmt->bind_param("ssss",$name,$email,$pass,$plan);
+        $stmt->execute();
+        $_SESSION['user'] = ["id"=>$stmt->insert_id,"name"=>$name,"email"=>$email,"plan"=>$plan];
+        echo json_encode(["status"=>"success"]);
+    }
+}
+?>

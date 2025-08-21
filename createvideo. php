@@ -1,0 +1,32 @@
+<?php
+include 'db.php';
+
+if(!isset($_SESSION['user'])){
+    echo json_encode(["status"=>"fail"]);
+    exit();
+}
+
+if(isset($_POST['title'], $_POST['description'], $_POST['platform'], $_POST['duration'])){
+    $title = $_POST['title'];
+    $desc = $_POST['description'];
+    $platform = $_POST['platform'];
+    $duration = $_POST['duration'];
+    $user_id = $_SESSION['user']['id'];
+
+    if($_SESSION['user']['plan']=='free'){
+        $stmt = $conn->prepare("SELECT COUNT(*) as cnt FROM videos WHERE userId=? AND DATE(date)=CURDATE()");
+        $stmt->bind_param("i",$user_id);
+        $stmt->execute();
+        $res = $stmt->get_result()->fetch_assoc();
+        if ($res['cnt']>=4){ 
+            echo json_encode(["status"=>"limit"]); 
+            exit(); 
+        }
+    }
+
+    $stmt = $conn->prepare("INSERT INTO videos (userId,title,description,platform,duration,views,date) VALUES (?,?,?,?,?,0,NOW())");
+    $stmt->bind_param("isssi",$user_id,$title,$desc,$platform,$duration);
+    $stmt->execute();
+    echo json_encode(["status"=>"success","video_id"=>$stmt->insert_id]);
+}
+?>

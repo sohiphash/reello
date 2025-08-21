@@ -1,0 +1,13 @@
+<?php
+session_start();
+
+$db_host = "sql112.infinityfree.com";
+$db_user = "if0_39757474";
+$db_pass = "gMcWCPwUP7FOHZ";
+$db_name = "your_database_name"; // ضع اسم قاعدة البيانات هنا
+
+$conn = new mysqli($db_host, $db_user, $db_pass, $db_name);
+if ($conn->connect_error) {
+    die(json_encode(["status"=>"error","msg"=>"Connection failed"]));
+}
+?>
